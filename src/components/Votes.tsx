@@ -2,15 +2,12 @@ import { useState } from 'react'
 import { useApp } from '../AppContext'
 import { castVote } from '../lib/api'
 import type { Complaint, Vote } from '../lib/complaint'
-import { SIZE_STEPS, sizeOf } from '../sea/look'
 import { Thumb } from './Art'
 
 export function Votes({ complaint: c }: { complaint: Complaint }) {
   const mine = useApp().votes[c.id]
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const next = SIZE_STEPS[sizeOf(c) + 1]
-  const left = next - c.up - c.down
 
   async function vote(choice: Vote) {
     setBusy(true)
@@ -32,8 +29,7 @@ export function Votes({ complaint: c }: { complaint: Complaint }) {
           <Thumb down={choice === 'down'} />{c[choice]}
         </button>
       ))}
-      {failed ? <span role="alert" className="error">Your vote didn't save. Try again.</span>
-        : <span className="meta">{next ? `${left} more ${left === 1 ? 'vote' : 'votes'} until it grows` : 'As big as ships get'}</span>}
+      {failed && <span role="alert" className="error">Your vote didn't save. Try again.</span>}
     </div>
   )
 }

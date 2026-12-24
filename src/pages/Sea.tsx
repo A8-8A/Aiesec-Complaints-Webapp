@@ -35,7 +35,7 @@ export function Sea() {
         <canvas ref={birds} className="birds" aria-hidden />
         <header>
           <h1>AIESEC Complaints</h1>
-          <p>Every ship is a complaint on its way to being solved. Tap one to see what it carries. The more votes it gets, the bigger it grows.</p>
+          <p>Every ship is a complaint on its way to being solved. Tap one to see what it carries.</p>
           <div className="row">
             <Link to="/new" className="btn go">Launch a complaint</Link>
             <button className="btn" onClick={() => setAsList(!asList)}>{asList ? 'See the sea' : 'See as a list'}</button>

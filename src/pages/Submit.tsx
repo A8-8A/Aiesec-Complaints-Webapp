@@ -104,7 +104,7 @@ export function Submit() {
       {step === 0 && (
         <>
           {title('Check the other ships first')}
-          <p>Someone may have already sent the same complaint. Your vote makes their ship bigger, and that helps more than a second one.</p>
+          <p>Someone may have already sent the same complaint. Voting on theirs helps more than sending a second one.</p>
           <div className="field">
             <label htmlFor="topic">What is it about?</label>
             <input id="topic" type="search" placeholder="For example: meetings" autoComplete="off" value={topic} onChange={(e) => setTopic(e.target.value)} />
