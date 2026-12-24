@@ -7,6 +7,8 @@ import { auth } from './lib/firebase'
 interface AppState {
   complaints: Complaint[] | null
   failed: boolean
+  /** False until we know who is signed in. */
+  ready: boolean
   admin: boolean
   votes: Record<string, Vote>
   now: number
@@ -21,6 +23,7 @@ export function useApp() {
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState(false)
+  const [ready, setReady] = useState(false)
   const [uid, setUid] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<{ admin: boolean; list: Complaint[] } | null>(null)
   const [failed, setFailed] = useState(false)
@@ -33,7 +36,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const turn = ++current
       setUid(user?.uid ?? null)
       const allowed = !!user && !user.isAnonymous && (await isAdmin(user.uid).catch(() => false))
-      if (turn === current) setAdmin(allowed)
+      if (turn !== current) return
+      setAdmin(allowed)
+      setReady(true)
     })
   }, [])
 
@@ -55,5 +60,5 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Never show a list that was loaded with different access, such as right after an admin signs out.
   const complaints = loaded?.admin === admin ? loaded.list : null
-  return <Context value={{ complaints, failed, admin, votes, now }}>{children}</Context>
+  return <Context value={{ complaints, failed, ready, admin, votes, now }}>{children}</Context>
 }

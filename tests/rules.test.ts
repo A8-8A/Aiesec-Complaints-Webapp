@@ -71,6 +71,7 @@ describe('reading', () => {
   it('shows admins everything', async () => {
     expect((await assertSucceeds(getDocs(collection(db('boss'), 'complaints')))).size).toBe(2)
     await assertSucceeds(getDoc(doc(db('boss'), 'contacts/secret')))
+    expect((await assertSucceeds(getDocs(collection(db('boss'), 'contacts')))).size).toBe(2)
     await assertSucceeds(getDocs(collection(db('boss'), 'complaints/secret/replies')))
   })
   it('keeps names and emails from everyone else', async () => {

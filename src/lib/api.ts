@@ -5,7 +5,9 @@ import {
 } from 'firebase/firestore'
 import { cleanDraft, parseTag, type Complaint, type Draft, type Reply, type Vote } from './complaint'
 import { auth, db } from './firebase'
+import type { Contacts } from './insights'
 
+/** How many complaints the public loads. Admins get all of them, so that their numbers are right. */
 export const BOARD_LIMIT = 500
 
 function withDate(snap: QueryDocumentSnapshot): DocumentData {
@@ -15,9 +17,9 @@ function withDate(snap: QueryDocumentSnapshot): DocumentData {
 
 export function watchComplaints(admin: boolean, next: (list: Complaint[]) => void, fail: () => void) {
   const all = collection(db, 'complaints')
-  const newest = [orderBy('createdAt', 'desc'), limit(BOARD_LIMIT)]
   return onSnapshot(
-    admin ? query(all, ...newest) : query(all, where('hidden', '==', false), ...newest),
+    admin ? query(all, orderBy('createdAt', 'desc'))
+      : query(all, where('hidden', '==', false), orderBy('createdAt', 'desc'), limit(BOARD_LIMIT)),
     (snap) => next(snap.docs.map((d) => withDate(d) as Complaint)),
     fail,
   )
@@ -81,6 +83,10 @@ export const adminSignOut = () => signOut(auth)
 
 export async function getContact(id: string) {
   return (await getDoc(doc(db, 'contacts', id))).data() as { name: string; email: string } | undefined
+}
+export function watchContacts(next: (contacts: Contacts) => void, fail: () => void) {
+  return onSnapshot(collection(db, 'contacts'), (snap) =>
+    next(Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as Contacts[string]]))), fail)
 }
 export const setStatus = (id: string, status: Complaint['status']) => updateDoc(doc(db, 'complaints', id), { status })
 export const setHidden = (id: string, hidden: boolean) => updateDoc(doc(db, 'complaints', id), { hidden })

@@ -39,6 +39,7 @@ export function Sea() {
           <div className="row">
             <Link to="/new" className="btn go">Launch a complaint</Link>
             <button className="btn" onClick={() => setAsList(!asList)}>{asList ? 'See the sea' : 'See as a list'}</button>
+            {admin && <Link to="/dashboard" className="btn">Dashboard</Link>}
             {admin && <button className="btn" onClick={() => void adminSignOut()}>Sign out of admin</button>}
           </div>
           {failed ? <p role="alert" className="notice">Complaints couldn't load. Refresh the page to try again.</p>
@@ -46,7 +47,7 @@ export function Sea() {
         </header>
         {asList ? <List complaints={complaints} /> : <Piers complaints={complaints} sea={engine} />}
         <footer>
-          {complaints?.length === BOARD_LIMIT && <p>Showing the {BOARD_LIMIT} newest complaints.</p>}
+          {!admin && complaints?.length === BOARD_LIMIT && <p>Showing the {BOARD_LIMIT} newest complaints.</p>}
           {!admin && <Link to="/admin">Admin sign in</Link>}
         </footer>
       </div>

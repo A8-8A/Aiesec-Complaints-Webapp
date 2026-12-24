@@ -71,10 +71,31 @@ export function byline(c: Pick<Complaint, 'identity' | 'displayName'>): string {
 
 const STOP = new Set(('the and for are was were that this with from have has had not but they them their our your you ' +
   'too very its about when what who why how all any can will just there been does did always never').split(' '))
+/** Words that say little about what a complaint is about. */
+export const NOISE = new Set([...STOP, ...('aiesec complaint complaints people person someone everyone nobody anyone thing things something ' +
+  'nothing lot lots get gets got getting also than then some such more most much many few only even because which while where into out ' +
+  'over after before again still being would could should every each other others another make makes made need needs want wants use used ' +
+  'using her his him she one two three don didn isn doesn wasn aren couldn shouldn won really already often sometimes usually maybe ' +
+  'please like well back come comes came going goes went say says said tell told know knows see seen feel feels think same several ' +
+  'both between during until since without within may might must shall here now yet ever last next first good bad better able ' +
+  'instead around through these those own off per way').split(' ')])
+
+/** Brings forms of a word together: meeting, meetings and meet; late and later stay apart. */
+export function stem(word: string): string {
+  if (word.length < 4) return word
+  const strip = (w: string, ending: RegExp, by = '') => {
+    const cut = w.replace(ending, by)
+    return cut.length >= 3 ? cut : w
+  }
+  let w = strip(word, /ies$/, 'y')
+  w = strip(w, /(?<!s)s$/)
+  w = strip(w, /(ing|ed)$/).replace(/([bdglmnprt])\1$/, '$1')
+  return strip(w, /e$/)
+}
 
 function words(text: string): Set<string> {
   const found = text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []
-  return new Set(found.filter((w) => !STOP.has(w)).map((w) => (w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w)))
+  return new Set(found.filter((w) => !STOP.has(w)).map(stem))
 }
 
 /** Complaints sharing at least two meaningful words with the text; title words count double. */

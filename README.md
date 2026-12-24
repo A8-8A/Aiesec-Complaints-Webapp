@@ -19,6 +19,11 @@ React + Vite on Firebase (Hosting, Firestore, Auth). There is no server of our o
 - The light follows the time in Lebanon. People who ask their device for less motion get a still sea.
 - Votes are limited to one per browser, so clearing browser data allows another.
 
+## Admin dashboard
+
+Admins open it with the Dashboard button, or at `/dashboard`: numbers, charts, keywords grouped by topic, and a table of every
+complaint, all following one set of filters. The table can be downloaded for Excel. The topic lists are in `src/lib/insights.ts`.
+
 ## Run it locally
 
 Needs Node 24.12+ and Java 25+ (for the Firebase emulators). No Firebase account is needed.
