@@ -1,7 +1,7 @@
 # AIESEC Complaints
 
 A live board where members post complaints, back existing ones, and read official replies.
-React + Vite + Tailwind on Firebase (Hosting, Firestore, Auth). There is no server of our own:
+React + Vite on Firebase (Hosting, Firestore, Auth). There is no server of our own:
 `firestore.rules` is what protects the data.
 
 ## How it works
@@ -52,7 +52,6 @@ To remove an admin, delete that document.
 |---|---|
 | `firestore.rules` | Who can read and write what |
 | `tests/rules.test.ts` | Tests for those rules |
-| `src/index.css` | Colours and fonts for the whole site |
 | `src/lib/` | Validation, times and Firebase calls |
 | `src/pages/` | Board, form, complaint page, admin sign-in |
 

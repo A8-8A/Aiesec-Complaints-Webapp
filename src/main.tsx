@@ -1,10 +1,8 @@
-import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { AppProvider } from './AppContext'
 import { Layout } from './components/Layout'
-import './index.css'
 import { AdminLogin } from './pages/AdminLogin'
 import { Board } from './pages/Board'
 import { Detail } from './pages/Detail'
@@ -13,7 +11,6 @@ import { Submit } from './pages/Submit'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AppProvider>
           <Routes>
@@ -27,6 +24,5 @@ createRoot(document.getElementById('root')!).render(
           </Routes>
         </AppProvider>
       </BrowserRouter>
-    </MotionConfig>
   </StrictMode>,
 )

@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react'
 import { useDeferredValue, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useApp } from '../AppContext'
@@ -21,10 +20,10 @@ function Field({ id, label, hint, error, children }: {
   id: string; label: string; hint?: string; error?: string; children: ReactNode
 }) {
   return (
-    <div className="grid gap-1.5">
-      <label htmlFor={id} className="font-medium">{label}</label>
+    <div>
+      <label htmlFor={id}>{label}</label>
       {children}
-      <p id={`${id}-note`} className={`text-sm ${error ? 'text-bad' : 'text-muted'}`}>{error ?? hint}</p>
+      <p id={`${id}-note`}>{error ?? hint}</p>
     </div>
   )
 }
@@ -47,7 +46,6 @@ export function Submit() {
   }
   const bind = (key: (typeof FIELDS)[number]) => ({
     id: key,
-    className: 'field',
     value: draft[key],
     'aria-invalid': !!errors[key],
     'aria-describedby': `${key}-note`,
@@ -80,12 +78,12 @@ export function Submit() {
   if (preview) {
     const d = cleanDraft(draft)
     return (
-      <motion.div initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}>
-        <h1 className="text-2xl font-semibold">Check before posting</h1>
-        <p className="mt-1 text-muted">You can't edit it afterwards. Only an admin can hide it.</p>
-        <dl className="card mt-5 grid gap-4 p-5 [&_dd]:break-words [&_dd]:whitespace-pre-wrap [&_dt]:text-sm [&_dt]:text-muted">
+      <div>
+        <h1>Check before posting</h1>
+        <p>You can't edit it afterwards. Only an admin can hide it.</p>
+        <dl>
           <div><dt>Function</dt><dd>{parseTag(d.tag)}</dd></div>
-          <div><dt>Title</dt><dd className="font-semibold">{d.title}</dd></div>
+          <div><dt>Title</dt><dd>{d.title}</dd></div>
           <div><dt>What happened</dt><dd>{d.description}</dd></div>
           {d.happenedOn && <div><dt>Date it happened</dt><dd>{d.happenedOn}</dd></div>}
           {d.solution && <div><dt>Suggested solution</dt><dd>{d.solution}</dd></div>}
@@ -93,22 +91,22 @@ export function Submit() {
           <div><dt>Admins will also see</dt>
             <dd>{d.identity === 'anonymous' ? 'No name or email. None is saved.' : `${d.name}, ${d.email}`}</dd></div>
         </dl>
-        {failed && <p role="alert" className="mt-4 text-bad">Your complaint wasn't posted. Check your connection and try again.</p>}
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button className="btn btn-primary" disabled={sending} onClick={() => void send()}>
+        {failed && <p role="alert">Your complaint wasn't posted. Check your connection and try again.</p>}
+        <div>
+          <button disabled={sending} onClick={() => void send()}>
             {sending ? 'Posting…' : 'Post complaint'}
           </button>
-          <button className="btn btn-plain" disabled={sending} onClick={() => setPreview(false)}>Back to edit</button>
+          <button disabled={sending} onClick={() => setPreview(false)}>Back to edit</button>
         </div>
-      </motion.div>
+      </div>
     )
   }
 
   return (
-    <form onSubmit={review} noValidate className="grid gap-5">
+    <form onSubmit={review} noValidate>
       <div>
-        <h1 className="text-2xl font-semibold">New complaint</h1>
-        <p className="mt-1 text-muted">Everyone with the link can read this. Please describe the problem without naming individuals.</p>
+        <h1>New complaint</h1>
+        <p>Everyone with the link can read this. Please describe the problem without naming individuals.</p>
       </div>
       <Field id="tag" label="Your function" hint="Type the committee this belongs to." error={errors.tag}>
         <input {...bind('tag')} maxLength={20} autoComplete="off" autoCapitalize="characters" />
@@ -119,24 +117,21 @@ export function Submit() {
       <Field id="description" label="What happened?" error={errors.description}>
         <textarea {...bind('description')} rows={5} maxLength={4000} />
       </Field>
-      <AnimatePresence>
         {similar.length > 0 && (
-          <motion.aside aria-label="Similar complaints" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }} className="rounded-xl bg-brand-soft p-4">
-            <p className="font-medium">Is it one of these? A thumbs up helps more than a duplicate.</p>
-            <ul className="mt-1">
+          <aside aria-label="Similar complaints">
+            <p>Is it one of these? A thumbs up helps more than a duplicate.</p>
+            <ul>
               {similar.map((c) => (
                 <li key={c.id}>
-                  <Link to={`/c/${c.id}`} target="_blank" className="inline-block py-2 break-words text-brand-strong underline">
+                  <Link to={`/c/${c.id}`} target="_blank">
                     {c.title}
                   </Link>{' '}
-                  <span className="text-sm text-muted">{c.tag}, {c.up} 👍</span>
+                  <span>{c.tag}, {c.up} 👍</span>
                 </li>
               ))}
             </ul>
-          </motion.aside>
+          </aside>
         )}
-      </AnimatePresence>
       <Field id="happenedOn" label="Date it happened (optional)" error={errors.happenedOn}>
         <input {...bind('happenedOn')} type="date" max={localToday()} />
       </Field>
@@ -144,23 +139,23 @@ export function Submit() {
         <textarea {...bind('solution')} rows={3} maxLength={2000} />
       </Field>
 
-      <fieldset className="card grid gap-3 p-5">
-        <legend className="sr-only">Your identity</legend>
+      <fieldset>
+        <legend>Your identity</legend>
         {([
           ['anonymous', 'Completely anonymous', "Nobody sees who you are, including admins. We don't save a name or email."],
           ['admins', 'Only admins know me', 'Admins see your name and email. The public sees neither.'],
         ] as const).map(([value, label, hint]) => (
-          <label key={value} className="flex gap-3">
-            <input type="checkbox" className="mt-1 size-5 shrink-0 accent-brand"
+          <label key={value}>
+            <input type="checkbox"
               checked={draft.identity === value} onChange={() => toggle(value)} />
-            <span><span className="font-medium">{label}</span><span className="block text-sm text-muted">{hint}</span></span>
+            {label}. {hint}
           </label>
         ))}
         {draft.identity === 'public' && (
-          <p className="text-sm">With neither ticked, <strong>your name is shown to everyone</strong>. Only admins see your email.</p>
+          <p>With neither ticked, <strong>your name is shown to everyone</strong>. Only admins see your email.</p>
         )}
         {draft.identity !== 'anonymous' && (
-          <div className="mt-2 grid gap-4 sm:grid-cols-2">
+          <div>
             <Field id="name" label="Name" error={errors.name}>
               <input {...bind('name')} maxLength={80} autoComplete="name" />
             </Field>
@@ -170,7 +165,7 @@ export function Submit() {
           </div>
         )}
       </fieldset>
-      <button className="btn btn-primary justify-self-start">Preview complaint</button>
+      <button>Preview complaint</button>
     </form>
   )
 }

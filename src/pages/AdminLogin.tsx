@@ -29,14 +29,14 @@ export function AdminLogin() {
   }
 
   return (
-    <form onSubmit={submit} className="card mx-auto grid max-w-sm gap-4 p-6">
-      <h1 className="text-xl font-semibold">Admin sign in</h1>
-      <label className="grid gap-1.5 font-medium">Email
-        <input name="email" type="email" required autoComplete="username" className="field font-normal" /></label>
-      <label className="grid gap-1.5 font-medium">Password
-        <input name="password" type="password" required autoComplete="current-password" className="field font-normal" /></label>
-      {error && <p role="alert" className="text-sm text-bad">{error}</p>}
-      <button className="btn btn-primary" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+    <form onSubmit={submit}>
+      <h1>Admin sign in</h1>
+      <label>Email
+        <input name="email" type="email" required autoComplete="username" /></label>
+      <label>Password
+        <input name="password" type="password" required autoComplete="current-password" /></label>
+      {error && <p role="alert">{error}</p>}
+      <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
     </form>
   )
 }

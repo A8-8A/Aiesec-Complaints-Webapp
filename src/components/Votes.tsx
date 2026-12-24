@@ -1,4 +1,3 @@
-import { motion } from 'motion/react'
 import { useState } from 'react'
 import { useApp } from '../AppContext'
 import { castVote } from '../lib/api'
@@ -24,27 +23,24 @@ export function Votes({ complaint }: { complaint: Complaint }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div>
       {(['up', 'down'] as const).map((choice) => {
         const count = complaint[choice]
         const [icon, label] = LABELS[choice]
         return (
-          <motion.button
+          <button
             key={choice}
-            whileTap={{ scale: 0.92 }}
             disabled={busy || complaint.hidden}
             aria-pressed={mine === choice}
             aria-label={`${label}, ${count}`}
             onClick={() => void vote(choice)}
-            className={`inline-flex min-h-11 min-w-16 items-center justify-center gap-2 rounded-lg border px-3 tabular-nums ${
-              mine === choice ? 'border-brand bg-brand-soft font-semibold text-brand-strong' : 'border-line hover:bg-page'}`}
           >
-            <span aria-hidden>{icon}</span>
-            <motion.span key={count} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>{count}</motion.span>
-          </motion.button>
+            <span aria-hidden>{icon}</span>{' '}
+            {count}
+          </button>
         )
       })}
-      {failed && <span role="alert" className="text-sm text-bad">Your vote didn't save. Try again.</span>}
+      {failed && <span role="alert">Your vote didn't save. Try again.</span>}
     </div>
   )
 }

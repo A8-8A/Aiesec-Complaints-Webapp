@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { useApp } from '../AppContext'
@@ -46,28 +45,28 @@ function AdminPanel({ c }: { c: Complaint }) {
   }
 
   return (
-    <section aria-labelledby="admin-tools" className="card mt-4 grid gap-4 border-brand p-5">
-      <h2 id="admin-tools" className="font-semibold">Admin tools</h2>
-      <p className="break-words">
+    <section aria-labelledby="admin-tools">
+      <h2 id="admin-tools">Admin tools</h2>
+      <p>
         {c.identity === 'anonymous' ? 'Submitted anonymously. No contact details were saved.'
-          : contact ? <>From <strong>{contact.name}</strong>, <a className="underline" href={`mailto:${contact.email}`}>{contact.email}</a> (unverified)</>
+          : contact ? <>From <strong>{contact.name}</strong>, <a href={`mailto:${contact.email}`}>{contact.email}</a> (unverified)</>
           : 'Contact details…'}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <button className="btn btn-plain" disabled={busy}
+      <div>
+        <button disabled={busy}
           onClick={() => void run(() => setStatus(c.id, c.status === 'open' ? 'resolved' : 'open'))}>
           {c.status === 'open' ? 'Mark as resolved' : 'Reopen'}
         </button>
-        <button className="btn btn-plain" disabled={busy} onClick={() => void run(() => setHidden(c.id, !c.hidden))}>
+        <button disabled={busy} onClick={() => void run(() => setHidden(c.id, !c.hidden))}>
           {c.hidden ? 'Show to the public' : 'Hide from the public'}
         </button>
       </div>
-      <form onSubmit={reply} className="grid gap-2">
-        <label htmlFor="reply" className="font-medium">Official reply</label>
-        <textarea id="reply" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} className="field" />
-        <button className="btn btn-primary justify-self-start" disabled={busy || !text.trim()}>Post reply</button>
+      <form onSubmit={reply}>
+        <label htmlFor="reply">Official reply</label>
+        <textarea id="reply" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
+        <button disabled={busy || !text.trim()}>Post reply</button>
       </form>
-      {error && <p role="alert" className="text-sm text-bad">{error}</p>}
+      {error && <p role="alert">{error}</p>}
     </section>
   )
 }
@@ -88,21 +87,18 @@ function Replies({ id }: { id: string }) {
   }
 
   return (
-    <section aria-labelledby="replies" className="mt-8">
-      <h2 id="replies" className="text-lg font-semibold">Official replies</h2>
-      {error && <p role="alert" className="mt-2 text-bad">{error}</p>}
-      {replies?.length === 0 && <p className="mt-2 text-muted">No replies yet.</p>}
-      <ul className="mt-3 grid gap-3">
-        <AnimatePresence initial={false}>
+    <section aria-labelledby="replies">
+      <h2 id="replies">Official replies</h2>
+      {error && <p role="alert">{error}</p>}
+      {replies?.length === 0 && <p>No replies yet.</p>}
+      <ul>
           {replies?.map((r) => (
-            <motion.li key={r.id} layout="position" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }} className="card p-4">
-              <p className="text-sm text-muted">Admin · <Timestamp date={r.createdAt} /></p>
-              <p className="mt-1 break-words whitespace-pre-wrap">{r.text}</p>
-              {admin && <button className="mt-1 min-h-11 text-sm text-bad underline" onClick={() => remove(r.id)}>Delete reply</button>}
-            </motion.li>
+            <li key={r.id}>
+              <p>Admin · <Timestamp date={r.createdAt} /></p>
+              <p>{r.text}</p>
+              {admin && <button onClick={() => remove(r.id)}>Delete reply</button>}
+            </li>
           ))}
-        </AnimatePresence>
       </ul>
     </section>
   )
@@ -112,26 +108,26 @@ export function Detail() {
   const { id = '' } = useParams()
   const { complaints, failed, admin } = useApp()
   if (failed) return <NotFound message="This complaint couldn't load." />
-  if (!complaints) return <p role="status" className="p-8 text-center text-muted">Loading complaint…</p>
+  if (!complaints) return <p role="status">Loading complaint…</p>
   const c = complaints.find((x) => x.id === id)
   if (!c) return <NotFound message="This complaint isn't available." />
 
   return (
     <>
-      <Link to="/" className="inline-block py-2 text-brand-strong underline">All complaints</Link>
-      <article className="card mt-2 p-5">
+      <Link to="/">All complaints</Link>
+      <article>
         <Badges complaint={c} />
-        <h1 className="mt-3 text-2xl font-semibold break-words">{c.title}</h1>
-        <p className="mt-1 text-sm break-words text-muted">{byline(c)} · <Timestamp date={c.createdAt} /></p>
-        <p className="mt-4 break-words whitespace-pre-wrap">{c.description}</p>
-        {c.happenedOn && <p className="mt-4"><strong>Happened on:</strong> {calendarDate(c.happenedOn)}</p>}
+        <h1>{c.title}</h1>
+        <p>{byline(c)} · <Timestamp date={c.createdAt} /></p>
+        <p>{c.description}</p>
+        {c.happenedOn && <p><strong>Happened on:</strong> {calendarDate(c.happenedOn)}</p>}
         {c.solution && (
-          <div className="mt-4">
-            <h2 className="font-semibold">Suggested solution</h2>
-            <p className="break-words whitespace-pre-wrap">{c.solution}</p>
+          <div>
+            <h2>Suggested solution</h2>
+            <p>{c.solution}</p>
           </div>
         )}
-        <div className="mt-5"><Votes complaint={c} /></div>
+        <div><Votes complaint={c} /></div>
       </article>
       {admin && <AdminPanel key={c.id} c={c} />}
       <Replies key={`${c.id}-${admin}`} id={c.id} />
