@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write # Lets GitHub prove to Google which repository this is; no key is stored.
+      checks: write
     concurrency:
       group: deploy
     steps:
@@ -44,10 +44,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      # Set up once with scripts/setup-github-deploy.sh.
-      - uses: google-github-actions/auth@v3
+      - run: npm ci && npm run build
+      # The secret comes from `npx firebase init hosting:github`. It covers the site only:
+      # after changing firestore.rules or firestore.indexes.json, run `npm run deploy` by hand.
+      - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
-          workload_identity_provider: projects/444577601111/locations/global/workloadIdentityPools/github/providers/complaints-repo
-          service_account: github-deploy@aiesec-complain.iam.gserviceaccount.com
-      - run: npm run deploy -- --non-interactive
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AIESEC_COMPLAIN }}
+          channelId: live
+          projectId: aiesec-complain

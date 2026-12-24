@@ -48,10 +48,11 @@ npx firebase login
 npm run deploy      # database rules, indexes and the site
 ```
 
-Pushing to the repository's default branch does the same automatically, once the tests pass (see
-`.github/workflows/deploy.yml`). GitHub signs in to Google without a stored key; `scripts/setup-github-deploy.sh` set that up.
+Pushing to the repository's default branch puts the site online automatically, once the tests pass (see
+`.github/workflows/deploy.yml`). `npx firebase init hosting:github` connected the two. This covers the site only: after
+changing `firestore.rules` or `firestore.indexes.json`, run `npm run deploy` as well.
 
-To move to another project, change `.env.production`, `.firebaserc`, the workflow and that script.
+To move to another project, change `.env.production`, `.firebaserc` and the workflow, and run that command again.
 
 ### Add an admin
 
