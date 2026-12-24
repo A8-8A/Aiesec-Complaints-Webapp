@@ -24,6 +24,11 @@ const samples = [
   { tag: 'LC AUB', title: 'Weekly meetings run an hour late', description: 'Every weekly meeting ends about an hour after the planned time, so people miss their buses.', solution: 'Share an agenda and assign a timekeeper.', up: 12, down: 3, createdAt: ago(5 * MIN) },
   { tag: 'MC', title: 'Announcements are spread over too many groups', description: 'Important updates are posted in different chats and many of us miss them.', identity: 'admins', up: 8, down: 1, replyCount: 1, createdAt: ago(3 * HOUR) },
   { tag: 'LC LAU', title: 'Transport reimbursements take too long', description: 'Receipts from the last event have not been paid back yet.', identity: 'public', displayName: 'Sample Member', status: 'resolved', up: 5, createdAt: ago(16 * DAY) },
+  { tag: 'MC', title: 'Deadlines arrive a day before they are due', description: 'We often hear about national deadlines too late to do them well.', up: 17, down: 2, createdAt: ago(2 * DAY) },
+  { tag: 'MC', title: 'The shared drive is hard to search', description: 'Files have unclear names and there are several copies of each.', up: 40, down: 8, createdAt: ago(9 * DAY) },
+  { tag: 'LC AUB', title: 'New members do not know who to ask', description: 'The first month is confusing and nobody is assigned to help.', up: 28, down: 1, createdAt: ago(6 * HOUR) },
+  { tag: 'LC AUB', title: 'Too many tasks fall on the same people', description: 'A few members carry every event while others wait to be asked.', up: 3, down: 1, createdAt: ago(3 * DAY) },
+  { tag: 'LC LAU', title: 'Training sessions repeat the same content', description: 'The last three sessions covered the same slides.', up: 7, createdAt: ago(8 * DAY) },
   { tag: 'LC AUB', title: 'Hidden sample complaint', description: 'Only admins can see this one.', hidden: true, createdAt: ago(400 * DAY) },
 ]
 await env.withSecurityRulesDisabled(async (ctx) => {

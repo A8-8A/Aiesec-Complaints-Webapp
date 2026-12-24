@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 import { useApp } from '../AppContext'
+import { Dialog } from '../components/Dialog'
 import { adminSignIn } from '../lib/api'
 
 export function AdminLogin() {
@@ -29,14 +30,14 @@ export function AdminLogin() {
   }
 
   return (
-    <form onSubmit={submit}>
-      <h1>Admin sign in</h1>
+    <Dialog label="Admin sign in"><form onSubmit={submit} className="stack">
+      <h2>Admin sign in</h2>
       <label>Email
         <input name="email" type="email" required autoComplete="username" /></label>
       <label>Password
         <input name="password" type="password" required autoComplete="current-password" /></label>
-      {error && <p role="alert">{error}</p>}
-      <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-    </form>
+      {error && <p role="alert" className="error">{error}</p>}
+      <button className="btn go" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+    </form></Dialog>
   )
 }

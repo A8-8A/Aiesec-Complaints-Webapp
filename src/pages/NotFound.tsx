@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
+import { Dialog } from '../components/Dialog'
 
 export function NotFound({ message = "This page doesn't exist." }: { message?: string }) {
   return (
-    <div>
-      <h1>{message}</h1>
-      <Link to="/">Back to all complaints</Link>
-    </div>
+    <Dialog label={message}>
+      <h2>{message}</h2>
+      <Link to="/" className="btn">Back to the sea</Link>
+    </Dialog>
   )
 }

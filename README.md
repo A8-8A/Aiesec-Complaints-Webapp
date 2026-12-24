@@ -1,6 +1,7 @@
 # AIESEC Complaints
 
-A live board where members post complaints, back existing ones, and read official replies.
+A pixel art sea where every complaint is a ship. Members launch complaints, vote on existing ones, and read
+official replies. Ships moor at the MC, LC AUB or LC LAU island and sail to a fourth one when resolved.
 React + Vite on Firebase (Hosting, Firestore, Auth). There is no server of our own:
 `firestore.rules` is what protects the data.
 
@@ -11,6 +12,9 @@ React + Vite on Firebase (Hosting, Firestore, Auth). There is no server of our o
   email ending in `@aieseclb.org`. Names and emails are **not verified**.
 - Everyone sees short ages: `now`, `5m`, `3h`, `2d`, `1w`, `4mo`, `1y`. Admins also see the exact timestamp.
 - Admins reply, mark complaints resolved, and hide them. They cannot rewrite a complaint or change votes.
+- Ships grow at 5, 12, 25 and 45 votes, up and down together. Design and colour come from the complaint's random ID.
+- White flags mean anonymous, pink ones identified. Resolved ships fly the colour of the dock they came from.
+- The light follows the time in Lebanon. People who ask their device for less motion get a still sea.
 - Votes are limited to one per browser, so clearing browser data allows another.
 
 ## Run it locally
@@ -52,7 +56,9 @@ To remove an admin, delete that document.
 |---|---|
 | `firestore.rules` | Who can read and write what |
 | `tests/rules.test.ts` | Tests for those rules |
+| `src/sea/` | The pixel art, the sea and what moves on it, and how ships look and grow |
+| `src/index.css` | Styles for the page and pop-ups |
 | `src/lib/` | Validation, times and Firebase calls |
-| `src/pages/` | Board, form, complaint page, admin sign-in |
+| `src/pages/` | The sea, and the pop-ups on it: form, complaint, admin sign-in |
 
 The functions and the email ending are set in both `src/lib/complaint.ts` and `firestore.rules`; change both together.

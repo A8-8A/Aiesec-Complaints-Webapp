@@ -36,18 +36,20 @@ export function watchMyVotes(uid: string, next: (votes: Record<string, Vote>) =>
     next(Object.fromEntries(snap.docs.map((d) => [d.id, d.data().value as Vote]))))
 }
 
-export async function submitComplaint(draft: Draft): Promise<string> {
+/** The ID also decides how the ship looks, so the form asks for it first. */
+export const newComplaintId = () => doc(collection(db, 'complaints')).id
+
+export async function submitComplaint(id: string, draft: Draft) {
   const d = cleanDraft(draft)
-  const ref = doc(collection(db, 'complaints'))
+  const ref = doc(db, 'complaints', id)
   const batch = writeBatch(db)
   batch.set(ref, {
     tag: parseTag(d.tag), title: d.title, description: d.description, solution: d.solution,
     happenedOn: d.happenedOn, identity: d.identity, displayName: d.identity === 'public' ? d.name : '',
     status: 'open', hidden: false, up: 0, down: 0, replyCount: 0, createdAt: serverTimestamp(),
   })
-  if (d.identity !== 'anonymous') batch.set(doc(db, 'contacts', ref.id), { name: d.name, email: d.email })
+  if (d.identity !== 'anonymous') batch.set(doc(db, 'contacts', id), { name: d.name, email: d.email })
   await batch.commit()
-  return ref.id
 }
 
 /** Casts, switches, or (when repeating the same vote) removes this browser's vote. */
