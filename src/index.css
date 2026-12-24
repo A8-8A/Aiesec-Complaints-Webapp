@@ -40,11 +40,20 @@ header .row + p { margin-top: 18px; }
 header .notice { background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 8px 12px; }
 footer { margin-top: auto; padding-bottom: 32px; }
 footer a { display: inline-block; padding: 10px 0; color: inherit; }
-.piers { position: relative; z-index: 2; padding-bottom: 20px; }
+.piers { position: relative; z-index: 2; padding: 56px 0 20px; }
 .lane { --isle: 250px; position: relative; display: grid; grid-template-columns: var(--isle) minmax(0, 1fr); height: 340px; }
 .isle { position: relative; }
 .sign { position: absolute; left: 42%; top: calc(50% + 24px); transform: translateX(-50%); padding: 0 8px; white-space: nowrap; background: #f4d9a4; border: 3px solid var(--ink); font-size: 24px; line-height: 26px; }
 .sign span { margin-left: 4px; color: #6b4a1c; }
+/* Drawn by the sea engine with finer pixels than the rest (see sea/buildings.ts). */
+.building { position: absolute; left: 42%; bottom: calc(50% - 16px); width: 116px; height: 124px; margin-left: -58px; }
+.struck { animation: struck .7s steps(7); }
+@keyframes struck {
+  0% { filter: brightness(1.9) saturate(.4); transform: translate(2px, 0); }
+  30% { transform: translate(-2px, 1px); }
+  60% { transform: translate(1px, 0); }
+  100% { filter: none; transform: none; }
+}
 .water { margin-left: -34px; overflow-x: auto; overflow-y: hidden; display: grid; grid-template: 1fr 28px 1fr / max-content; scrollbar-width: none; }
 .water::-webkit-scrollbar { display: none; }
 .up, .down { display: flex; gap: 10px; padding: 0 24px 0 50px; min-height: 0; }
@@ -58,6 +67,15 @@ footer a { display: inline-block; padding: 10px 0; color: inherit; }
 .hidden-ship { opacity: .45; }
 @keyframes bob { 50% { transform: translate(0, 2px); } }
 .more { position: absolute; right: 8px; top: calc(50% - 16px); width: 44px; min-height: 32px; padding: 0; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); font: 26px/1 var(--pixel); cursor: pointer; }
+/* The Resolved island lies across the water, with its pier reaching back towards the others. */
+.mirrored { grid-template-columns: minmax(0, 1fr) var(--isle); }
+.mirrored .isle { order: 1; }
+.mirrored .building, .mirrored .sign { left: 58%; }
+.mirrored .sign { background: #c9f2d8; }
+.mirrored .sign span { color: #17693b; }
+.mirrored .water { margin: 0 -34px 0 0; direction: rtl; }
+.mirrored .up, .mirrored .down { padding: 0 50px 0 24px; }
+.mirrored .more { right: auto; left: 8px; }
 .more::after { content: ''; position: absolute; inset: -6px 0; }
 .ghost { position: fixed; left: 0; top: 0; z-index: 7; pointer-events: none; }
 
@@ -102,7 +120,12 @@ dd { white-space: pre-wrap; overflow-wrap: anywhere; }
   .lane { --isle: 132px; height: 324px; }
   .water { margin-left: -16px; }
   .up, .down { padding-left: 24px; gap: 6px; }
+  .mirrored .water { margin-right: -16px; }
+  .mirrored .up, .mirrored .down { padding-right: 24px; }
+  .building { left: 46%; }
   .sign { left: 48%; padding: 0 5px; }
+  .mirrored .building { left: 54%; }
+  .mirrored .sign { left: 52%; }
   header .btn { padding-inline: 12px; font-size: 22px; }
 }
 @media (max-width: 520px) {

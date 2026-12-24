@@ -229,85 +229,6 @@ export function shipArt(s: ShipLook, size: number, dir: Direction = 'right') {
       })
 }
 
-// Buildings, seen from above and in front.
-export function building(i: number, lit: boolean) {
-  return canvas(46, 56, (g) => {
-    const win = lit ? '#ffe07a' : '#4a6a80',
-      dk = '#7a4b2a',
-      y = 52
-    const roof = (c: string, x: number, yy: number, w: number, h: number) => {
-      for (let j = 0; j < h; j++) {
-        box(g, j % 3 === 2 ? mix(c, INK, 0.25) : c, x + Math.max(0, 3 - j), yy + j, w - Math.max(0, 3 - j) * 2, 1)
-      }
-      for (let j = 1; j < h; j += 3)
-        for (let k = x + 3 + (j % 2) * 2; k < x + w - 2; k += 5) box(g, mix(c, '#ffffff', 0.3), k, yy + j, 2, 1)
-      box(g, mix(c, '#ffffff', 0.4), x + 3, yy, w - 6, 1)
-    }
-    const wall = (c: string, x: number, yy: number, w: number, h: number) => {
-      box(g, c, x, yy, w, h)
-      box(g, mix(c, '#ffffff', 0.5), x, yy, 2, h)
-      box(g, mix(c, INK, 0.2), x + w - 4, yy, 4, h)
-      box(g, mix(c, INK, 0.3), x, yy, w, 1)
-    }
-    if (i === 0) {
-      wall('#efe5d2', 24, y - 12, 18, 12)
-      roof('#d94f43', 22, y - 20, 22, 9)
-      box(g, win, 29, y - 8, 4, 4)
-      box(g, dk, 35, y - 8, 4, 8)
-      for (let k = 0; k < 34; k++) {
-        const w = 9 + k / 7
-        box(g, Math.floor(k / 6) % 2 ? '#fff' : '#e5383b', 13 - w / 2, y - 34 + k, w, 1)
-        box(g, '#ffffff66', 13 - w / 2, y - 34 + k, 2, 1)
-        box(g, '#12263f33', 13 + w / 2 - 3, y - 34 + k, 3, 1)
-      }
-      box(g, '#2b3440', 7, y - 36, 13, 2)
-      box(g, '#ffe27a', 9, y - 42, 9, 6)
-      box(g, '#fff7c8', 10, y - 42, 3, 6)
-      roof('#e5383b', 7, y - 47, 13, 5)
-      box(g, '#2b3440', 13, y - 50, 1, 3)
-    }
-    if (i === 1) {
-      wall('#e9c98f', 2, y - 15, 42, 15)
-      roof('#c0523f', 0, y - 24, 46, 10)
-      wall('#f0d6a2', 15, y - 32, 16, 32)
-      roof('#c0523f', 13, y - 41, 20, 10)
-      box(g, dk, 22, y - 46, 2, 6)
-      disc(g, INK, 23, y - 24, 4)
-      disc(g, '#fff', 23, y - 24, 3)
-      box(g, INK, 23, y - 26, 1, 3)
-      box(g, INK, 23, y - 24, 2, 1)
-      for (const x of [5, 10, 34, 39]) {
-        box(g, win, x, y - 11, 3, 5)
-        box(g, '#fff6df', x, y - 6, 3, 1)
-      }
-      box(g, dk, 20, y - 10, 7, 10)
-      box(g, mix(dk, '#ffffff', 0.3), 21, y - 9, 2, 9)
-    }
-    if (i === 2) {
-      wall('#f3e6cf', 1, y - 19, 44, 19)
-      roof('#2f8f6b', 0, y - 31, 46, 13)
-      for (const x of [5, 15, 25, 35]) {
-        box(g, '#cdb592', x - 1, y - 12, 8, 12)
-        box(g, lit ? win : '#7f624a', x, y - 10, 6, 10)
-        box(g, lit ? win : '#7f624a', x + 1, y - 12, 4, 2)
-      }
-      for (const x of [8, 18, 28, 38]) box(g, win, x - 1, y - 16, 3, 2)
-    }
-    if (i === 3) {
-      wall('#ffffff', 4, y - 16, 32, 16)
-      roof('#2fae66', 1, y - 29, 38, 14)
-      box(g, '#c9c2b6', 28, y - 34, 5, 8)
-      box(g, dk, 17, y - 10, 7, 10)
-      for (const x of [8, 28]) {
-        box(g, INK, x - 1, y - 11, 6, 6)
-        box(g, lit ? win : '#ffd95c', x, y - 10, 4, 4)
-      }
-      box(g, dk, 41, y - 36, 1, 36)
-      box(g, '#2fae66', 42, y - 36, 4, 5)
-    }
-    outline(g, 46, 56, INK)
-  })
-}
 export const palm = () =>
   canvas(24, 24, (g) => {
     for (let k = 0; k < 12; k++) box(g, k % 3 ? '#9a6a3a' : '#7a4b2a', 11 + Math.sin(k / 5) * 2, 10 + k, 2, 1)
@@ -322,6 +243,27 @@ export const palm = () =>
     }
     disc(g, '#8a5a2c', 12, 9, 1)
     outline(g, 24, 24, '#1c4a35')
+  })
+/** The Resolved island is always in bloom. */
+export const blossom = () =>
+  canvas(26, 26, (g) => {
+    box(g, '#7a4b2a', 12, 13, 3, 11)
+    box(g, '#a06a40', 12, 13, 1, 11)
+    for (const [x, y, r] of [
+      [8, 11, 5],
+      [18, 11, 5],
+      [13, 7, 6],
+      [13, 12, 6],
+    ])
+      disc(g, '#f58fb0', x, y, r)
+    for (const [x, y, r] of [
+      [7, 9, 3],
+      [17, 9, 3],
+      [12, 5, 4],
+    ])
+      disc(g, '#ffc4d6', x, y, r)
+    for (let k = 0; k < 9; k++) box(g, k % 2 ? '#fff0f5' : '#e0668f', 4 + ((k * 7) % 18), 4 + ((k * 5) % 12), 1, 1)
+    outline(g, 26, 26, '#7c2f55')
   })
 export const pierTile = () =>
   canvas(24, 14, (g) => {

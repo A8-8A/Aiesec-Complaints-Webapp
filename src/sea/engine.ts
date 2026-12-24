@@ -1,5 +1,7 @@
 // Paints the sea and islands once per size and time of day, then animates what lives on it.
-import { box, building, canvas, INK, mix, palm, PX, rgb } from './art'
+import { blossom, box, canvas, INK, mix, palm, PX, rgb } from './art'
+import { BUILDING, drawBuilding, LIGHTNING_ROD } from './buildings'
+import { createStorm } from './storm'
 
 type Ctx = CanvasRenderingContext2D
 interface Light {
@@ -17,6 +19,8 @@ interface Island {
   rx: number
   ry: number
   bar: boolean
+  /** The Resolved island, across the water from the others. */
+  goal: boolean
 }
 
 const LIGHTS = {
@@ -135,12 +139,16 @@ export function startSea(
 ): Sea {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   const PALM = palm()
+  const BLOSSOM = blossom()
+  const storm = createStorm()
   let phase = phaseAt(new Date())
   let light: Light = LIGHTS[phase]
   let mask = canvas(1, 1, () => {})
   let islands: Island[] = []
   let pageHeight = 0
   let shore = 8
+  /** From this height down, the Resolved island takes up the right-hand side. */
+  let harbourEnd: { top: number; left: number } | null = null
   let painted = ''
 
   function findIslands(width: number) {
@@ -150,45 +158,62 @@ export function startSea(
     page.querySelectorAll<HTMLElement>('.isle').forEach((isle, i) => {
       const b = isle.getBoundingClientRect()
       const y = b.top - top
+      const goal = isle.classList.contains('goal')
       found.push({
-        x: (b.left + b.width * 0.42) / PX,
+        x: (b.left + b.width * (goal ? 0.58 : 0.42)) / PX,
         y: (y + b.height * 0.5) / PX,
         rx: (b.width * 0.5) / PX,
         ry: (b.height * 0.36) / PX,
         bar: false,
+        goal,
       })
       // Small sandbars, only where the open sea has room for them.
       if (width * PX > 860) {
         bars.push({
-          x: width * (i % 2 ? 0.93 : 0.84),
+          x: width * (goal ? 0.1 : i % 2 ? 0.93 : 0.84),
           y: (y + b.height * (i % 2 ? 0.3 : 0.62)) / PX,
           rx: 18 + i * 4,
           ry: 11 + i * 2,
           bar: true,
+          goal: false,
         })
       }
-      shore = b.right / PX + 12
+      if (goal) harbourEnd = { top: y / PX, left: b.left / PX - 14 }
+      else shore = b.right / PX + 12
+      const drawing = isle.querySelector<HTMLCanvasElement>('.building')
+      if (drawing) drawBuilding(drawing, i, phase === 'night' || phase === 'sunset')
     })
-    if (!found.length) shore = 8
+    if (!found.length) {
+      shore = 8
+      harbourEnd = null
+    }
     return [...found, ...bars]
   }
 
   /** Below 1 is land; just above is foam and shallow water; 9 is open sea. */
   function distance(x: number, y: number) {
     let nearest = 9
+    let goal = false
     for (const o of islands) {
       const dx = (x - o.x) / o.rx,
         dy = (y - o.y) / o.ry
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) continue
       const d = Math.sqrt(dx * dx + dy * dy)
-      if (d < nearest + 0.4) nearest = Math.min(nearest, d + (noise(x / 11, y / 9) - 0.5) * 0.42 + (o.bar ? 0.12 : 0))
+      if (d >= nearest + 0.4) continue
+      // The Resolved island has a smoother, rounder shore than the rest.
+      const rough = d + (noise(x / 11, y / 9) - 0.5) * (o.goal ? 0.14 : 0.42) + (o.bar ? 0.12 : 0)
+      if (rough < nearest) {
+        nearest = rough
+        goal = o.goal
+      }
     }
-    return nearest
+    return { d: nearest, goal }
   }
-  function colourAt(d: number, x: number, y: number) {
-    if (d < 0.72) return noise(x / 6 + 40, y / 6) > 0.56 ? 8 : 7
-    if (d < 1) return 6
-    if (d < 1.08) return 5
+  function colourAt(d: number, goal: boolean, x: number, y: number) {
+    const palette = goal ? 4 : 0
+    if (d < 0.72) return palette + (noise(x / 6 + 40, y / 6) > 0.56 ? 8 : 7)
+    if (d < 1) return palette + 6
+    if (d < 1.08) return palette + 5
     if (d < 1.13) return 4
     if (d < 1.42) return 3
     if (d < 1.47) return noise(x / 5, y / 3) > 0.45 ? 4 : 3
@@ -227,6 +252,11 @@ export function startSea(
       land('#f3dca2'),
       land('#8fcf6a'),
       land('#6db554'),
+      // Resolved: pink-white sand and mint grass.
+      land('#e9b3b0'),
+      land('#fff0e2'),
+      land('#9fe6bd'),
+      land('#7bd3a4'),
     ].map(rgb)
     resize(world, W, pageHeight)
     mask = document.createElement('canvas')
@@ -238,8 +268,8 @@ export function startSea(
     const maskImage = m.createImageData(W, pageHeight)
     for (let y = 0, p = 0; y < pageHeight; y++)
       for (let x = 0; x < W; x++, p += 4) {
-        const d = distance(x, y)
-        const [red, green, blue] = colours[colourAt(d, x, y)]
+        const { d, goal } = distance(x, y)
+        const [red, green, blue] = colours[colourAt(d, goal, x, y)]
         image.data[p] = red
         image.data[p + 1] = green
         image.data[p + 2] = blue
@@ -266,12 +296,16 @@ export function startSea(
       return
     }
     const roomy = o.rx > 38
-    oval('#12263f33', o.x + 3, o.y + 7, 24, 5)
-    put(building(i, phase === 'night' || phase === 'sunset'), o.x - 23, o.y - 46)
+    const tree = o.goal ? BLOSSOM : PALM
+    oval('#12263f33', o.x + 3, o.y + 6, 30, 5)
     if (roomy) {
-      put(PALM, o.x - o.rx * 0.72 - 8, o.y - 14)
-      put(PALM, o.x + o.rx * 0.5 - 6, o.y - 26)
-      put(PALM, o.x - o.rx * 0.45 - 10, o.y - 32)
+      put(tree, o.x - o.rx * 0.72 - 9, o.y - 8)
+      put(tree, o.x + o.rx * 0.6 - 6, o.y - 22)
+      put(tree, o.x - o.rx * 0.5 - 14, o.y - 32)
+    }
+    if (o.goal) {
+      put(tree, o.x - 32, o.y + 24)
+      put(tree, o.x + 8, o.y + 28)
     }
     for (let k = 0; k < (roomy ? 9 : 3); k++) {
       const a = hash(k, i * 7) * 6.28
@@ -352,7 +386,8 @@ export function startSea(
     drift = drift * 0.8 + (scrollY - lastScroll) * 0.2
     lastScroll = scrollY
     const home = W * (W > 420 ? 0.72 : 0.86) + Math.sin(t * 0.6) * W * 0.03
-    const goal = Math.min(W - 10, Math.max(shore, aim ?? home))
+    const beside = harbourEnd && scrollY / PX + H * 0.7 > harbourEnd.top - 10
+    const goal = Math.max(shore, Math.min(beside ? harbourEnd!.left : W - 10, aim ?? home))
     surferX ??= goal
     const dx = (goal - surferX) * 0.09
     surferX += dx
@@ -374,6 +409,18 @@ export function startSea(
     box(g, '#e0a173', x + 3, y - 1 - lean, 3, 2)
     box(g, '#5a3620', x - 1, y - 4, 4, 4)
     box(g, '#e0a173', x, y - 1, 2, 1)
+  }
+
+  function drawStorm(g: Ctx, H: number, t: number) {
+    const tower = page.querySelector<HTMLCanvasElement>('.building')
+    let rod: { x: number; y: number } | null = null
+    if (tower) {
+      const b = tower.getBoundingClientRect()
+      const y = (b.top + LIGHTNING_ROD.y) / PX
+      if (y > 20 && y < H - BUILDING.height / PX) rod = { x: (b.left + LIGHTNING_ROD.x) / PX, y }
+    }
+    const struck = storm.draw(g, t, rod)
+    tower?.classList.toggle('struck', struck)
   }
 
   function drawBirds(g: Ctx, W: number, H: number, t: number) {
@@ -407,6 +454,7 @@ export function startSea(
     const sky = birds.getContext('2d')!
     sky.clearRect(0, 0, W, H)
     if (islands.length) drawBirds(sky, W, H, t)
+    if (!still) drawStorm(sky, H, t)
   }
 
   let request = 0

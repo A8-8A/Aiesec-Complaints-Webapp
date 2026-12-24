@@ -14,6 +14,8 @@ React + Vite on Firebase (Hosting, Firestore, Auth). There is no server of our o
 - Admins reply, mark complaints resolved, and hide them. They cannot rewrite a complaint or change votes.
 - Ships grow at 5, 12, 25 and 45 votes, up and down together. Design and colour come from the complaint's random ID.
 - White flags mean anonymous, pink ones identified. Resolved ships fly the colour of the dock they came from.
+- AUB's island shows College Hall and LAU's shows Sage Hall. Resolved lies across the water, with its own look.
+- Every 20 seconds or so, lightning strikes the MC lighthouse. It never flashes more than twice in a row.
 - The light follows the time in Lebanon. People who ask their device for less motion get a still sea.
 - Votes are limited to one per browser, so clearing browser data allows another.
 

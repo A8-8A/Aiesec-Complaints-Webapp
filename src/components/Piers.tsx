@@ -39,19 +39,23 @@ async function sail(complaint: Complaint, voyage: Voyage, sea: Sea | null) {
   const at = (x: number, y: number, turn: number) => `translate(${x}px, ${y}px) rotate(${turn}deg)`
   const move = (a: string, b: string, duration: number) =>
     ghost.animate([{ transform: a }, { transform: b }], { duration, easing: `steps(${Math.round(duration / 50)})`, fill: 'forwards' }).finished
+  // Ships leave to the right. The Resolved pier is reached from the other side.
   const away = innerWidth + 80
+  const mirrored = lane.classList.contains('mirrored')
+  const entry = mirrored ? -160 : away
+  const heading = mirrored ? 90 : -90
   try {
     if (voyage.from) {
       const { x, flipped } = voyage.from, y = voyage.from.y - scrollY
       await move(at(x, y, flipped ? 180 : 0), at(x, y, 90), 350)
       await move(at(x, y, 90), at(away, y, 90), 1500)
     }
-    ghost.style.transform = at(away, 0, -90)
+    ghost.style.transform = at(entry, 0, heading)
     if (followed) lane.scrollIntoView({ block: 'center' })
     lane.querySelector('.water')?.scrollTo({ left: 0 })
     const berth = (ship.querySelector('canvas') ?? ship).getBoundingClientRect()
-    await move(at(away, berth.top, -90), at(berth.left, berth.top, -90), 1900)
-    await move(at(berth.left, berth.top, -90), at(berth.left, berth.top, ship.dataset.direction === 'down' ? -180 : 0), 350)
+    await move(at(entry, berth.top, heading), at(berth.left, berth.top, heading), 1900)
+    await move(at(berth.left, berth.top, heading), at(berth.left, berth.top, ship.dataset.direction === 'down' ? heading * 2 : 0), 350)
   } finally {
     sea?.setTrail(null)
     ghost.remove()
@@ -63,7 +67,8 @@ function Lane({ dock, ships, sailing }: { dock: Dock; ships: Complaint[] | null;
   const [more, setMore] = useState(false)
   const check = () => {
     const w = water.current
-    if (w) setMore(w.scrollLeft + w.clientWidth < w.scrollWidth - 24)
+    // Scrolling runs backwards (below zero) on the mirrored pier.
+    if (w) setMore(Math.abs(w.scrollLeft) + w.clientWidth < w.scrollWidth - 24)
   }
   useEffect(() => {
     check()
@@ -81,9 +86,13 @@ function Lane({ dock, ships, sailing }: { dock: Dock; ships: Complaint[] | null;
       </Link>
     )
   }
+  const mirrored = dock === 'Resolved'
   return (
-    <section className="lane" aria-label={`${dock} dock`}>
-      <div className="isle"><h2 className="sign">{dock} {ships && <span>{ships.length}</span>}</h2></div>
+    <section className={mirrored ? 'lane mirrored' : 'lane'} aria-label={`${dock} dock`}>
+      <div className={mirrored ? 'isle goal' : 'isle'}>
+        <canvas className="building" aria-hidden />
+        <h2 className="sign">{dock} {ships && <span>{ships.length}</span>}</h2>
+      </div>
       <div className="water" ref={water} onScroll={check}>
         <div className="up">{ships?.map((c, i) => (i % 2 ? null : berth(c, i)))}</div>
         <div className="pier" style={{ backgroundImage: `url(${pier})` }} />
@@ -91,7 +100,7 @@ function Lane({ dock, ships, sailing }: { dock: Dock; ships: Complaint[] | null;
       </div>
       {more && (
         <button className="more" aria-label={`More ships at ${dock}`}
-          onClick={() => water.current?.scrollBy({ left: water.current.clientWidth * 0.6, behavior: 'smooth' })}>&gt;</button>
+          onClick={() => water.current?.scrollBy({ left: water.current.clientWidth * (mirrored ? -0.6 : 0.6), behavior: 'smooth' })}>{mirrored ? '<' : '>'}</button>
       )}
     </section>
   )
