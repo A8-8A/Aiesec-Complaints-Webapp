@@ -8,7 +8,7 @@ export default defineConfig(({ command, mode }) => {
     const env = loadEnv(mode, process.cwd())
     const missing = required.filter((key) => !env[key])
     if (missing.length) {
-      throw new Error(`Missing ${missing.join(', ')}. Copy .env.example to .env.production.local and fill it in.`)
+      throw new Error(`Missing ${missing.join(', ')}. Fill them in in .env.production.`)
     }
   }
   return { plugins: [react()] }

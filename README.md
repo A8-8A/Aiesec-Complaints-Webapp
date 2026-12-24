@@ -39,11 +39,16 @@ npm run test:rules  # security rules (stop the emulators first)
 
 ## Launch
 
-1. Create a project in the [Firebase console](https://console.firebase.google.com) on the free Spark plan and add a Web app.
-2. Create a Firestore database in production mode. Its location can't be changed later.
-3. In Authentication > Sign-in method, enable **Email/Password** and **Anonymous** (used only to limit votes).
-4. Copy `.env.example` to `.env.production.local` and fill it in from the Web app's settings.
-5. Run `npx firebase login`, then `npx firebase use --add`, then `npm run deploy`.
+The site belongs to the Firebase project `aiesec-complain`, on the free Spark plan. It uses Firestore, and Authentication
+with **Email/Password** (admins) and **Anonymous** (used only to limit votes).
+
+```bash
+npm install
+npx firebase login
+npm run deploy      # database rules, indexes and the site
+```
+
+To move to another project, change `.env.production` and `.firebaserc`.
 
 ### Add an admin
 
