@@ -53,7 +53,7 @@ npx firebase login
 npm run deploy      # database rules, indexes and the site
 ```
 
-Pushing to the repository's default branch puts the site online automatically, once the tests pass (see
+Pushing to `main` puts the site online automatically, once the tests pass (see
 `.github/workflows/deploy.yml`). `npx firebase init hosting:github` connected the two. This covers the site only: after
 changing `firestore.rules` or `firestore.indexes.json`, run `npm run deploy` as well.
 

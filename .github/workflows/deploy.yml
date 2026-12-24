@@ -1,6 +1,6 @@
 name: Deploy
 
-# Every push to the default branch is tested, then goes live on Firebase.
+# Every push to main is tested, then goes live on Firebase.
 # Other branches are tested only.
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
 
   deploy:
     needs: test
-    if: github.ref_name == github.event.repository.default_branch
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
