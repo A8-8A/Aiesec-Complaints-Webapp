@@ -91,7 +91,7 @@ function Lane({ dock, ships, sailing }: { dock: Dock; ships: Complaint[] | null;
     <section className={mirrored ? 'lane mirrored' : 'lane'} aria-label={`${dock} dock`}>
       <div className={mirrored ? 'isle goal' : 'isle'}>
         <canvas className="building" aria-hidden />
-        <h2 className="sign">{dock} {ships && <span>{ships.length}</span>}</h2>
+        <h2 className="sign">{dock}</h2>
       </div>
       <div className="water" ref={water} onScroll={check}>
         <div className="up">{ships?.map((c, i) => (i % 2 ? null : berth(c, i)))}</div>

@@ -44,7 +44,6 @@ footer a { display: inline-block; padding: 10px 0; color: inherit; }
 .lane { --isle: 250px; position: relative; display: grid; grid-template-columns: var(--isle) minmax(0, 1fr); height: 340px; }
 .isle { position: relative; }
 .sign { position: absolute; left: 42%; top: calc(50% + 24px); transform: translateX(-50%); padding: 0 8px; white-space: nowrap; background: #f4d9a4; border: 3px solid var(--ink); font-size: 24px; line-height: 26px; }
-.sign span { margin-left: 4px; color: #6b4a1c; }
 /* Drawn by the sea engine with finer pixels than the rest (see sea/buildings.ts). */
 .building { position: absolute; left: 42%; bottom: calc(50% - 16px); width: 116px; height: 124px; margin-left: -58px; }
 .struck { animation: struck .7s steps(7); }
@@ -72,7 +71,6 @@ footer a { display: inline-block; padding: 10px 0; color: inherit; }
 .mirrored .isle { order: 1; }
 .mirrored .building, .mirrored .sign { left: 58%; }
 .mirrored .sign { background: #c9f2d8; }
-.mirrored .sign span { color: #17693b; }
 .mirrored .water { margin: 0 -34px 0 0; direction: rtl; }
 .mirrored .up, .mirrored .down { padding: 0 50px 0 24px; }
 .mirrored .more { right: auto; left: 8px; }
