@@ -48,7 +48,10 @@ npx firebase login
 npm run deploy      # database rules, indexes and the site
 ```
 
-To move to another project, change `.env.production` and `.firebaserc`.
+Pushing to the repository's default branch does the same automatically, once the tests pass (see
+`.github/workflows/deploy.yml`). GitHub signs in to Google without a stored key; `scripts/setup-github-deploy.sh` set that up.
+
+To move to another project, change `.env.production`, `.firebaserc`, the workflow and that script.
 
 ### Add an admin
 
